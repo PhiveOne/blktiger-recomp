@@ -1,9 +1,9 @@
 # blktiger-recomp — Capcom Black Tiger static recompiler
 
 Turns the MAME romset of **Black Tiger** (Capcom, 1987; set `blktiger`) into a native Windows program: the programs of
-its three processors are translated ahead of time into C, compiled with MinGW, and run on a C model of the board. The
-project is laid out like `ajax-recomp` (its template): the same drag-and-drop flow, Esc menu, `settings.ini`, DIP
-switches, cheats, save states, rewind and toolchain (CMake + Ninja + MinGW-w64 GCC + SDL3).
+its three processors are translated ahead of time into C, compiled with MinGW, and run on a C model of the board. It has
+drag-and-drop recompiling, an Esc menu, `settings.ini`, DIP switches, cheats, save states and rewind, and builds with
+CMake, Ninja, MinGW-w64 GCC and SDL3.
 
 The board: a 6 MHz **Z80** main CPU with 16 ROM banks, a 3.58 MHz **Z80** sound CPU with two **YM2203**, an 8 MHz
 **i8751** protection MCU; a scrolling background in two shapes (8x4 or 4x8 screens), 128 sprites and a text layer;
@@ -98,8 +98,7 @@ The shader is off by default (`[video] shader = 0`).
 ### Good to know
 
 - The game itself draws the "1UP" row against the top edge of the picture, with its first line cut. MAME shows the same.
-- The hotkeys, the menu and the frame pacing are the recomp family's runner (`runtime/host/bt_runner.c` on the shared `rh_*`
-  modules), the same in every sibling project.
+- The hotkeys, the menu and the frame pacing are in the runner: `runtime/host/bt_runner.c` on the `rh_*` modules beside it.
 
 ### Files beside the game
 
@@ -115,7 +114,7 @@ recompiler/blktigerrecomp/  romset reader and tables (romset.py), step generator
                             refine/verify pipeline
 runtime/                    the board model (bt_machine.c), the i8751 (bt_mcu.c), the YM2203 pair (bt_ym.cpp)
 runtime/host/               SDL3 runner, Esc menu, settings.ini, cheats, input map, states and rewind
-dragdrop/                   Recompile Black Tiger ROM.bat, blktiger_dragdrop.py, frontend.py (shared by the sibling projects), boot_test.py
+dragdrop/                   Recompile Black Tiger ROM.bat, blktiger_dragdrop.py, frontend.py, boot_test.py
 tools/update_runners.py     UPDATE_RUNNERS.bat: the port built again on the current runner
 licenses/, THIRD-PARTY-LICENSES.md
 PROGRESS.md                 current state and next steps

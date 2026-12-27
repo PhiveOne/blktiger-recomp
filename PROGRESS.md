@@ -1,6 +1,6 @@
 # PROGRESS — blktiger-recomp
 
-Static recompilation of `blktiger.zip` (MAME set `blktiger`, Capcom 1987), structured after `C:\agent\ajax-recomp`.
+Static recompilation of `blktiger.zip` (MAME set `blktiger`, Capcom 1987), structured after `ajax-recomp`.
 Started and last updated 2026-12-26. Played by the owner 2026-12-26: sound and shaders good.
 
 ## Current state
@@ -10,7 +10,7 @@ Started and last updated 2026-12-26. Played by the owner 2026-12-26: sound and s
 | Romset reader (`romset.py`) | Done: every ROM matched by CRC + SHA-1, regions assembled as MAME does. PROMs are read but unused, as in MAME. |
 | Native code (`codegen.py`) | Done: 294,812 main and 32,768 sound Z80 positions sharing 623 bodies; 33 MCU instructions. The refine route finds nothing left to translate. |
 | Board model (`bt_machine.c`, `bt_mcu.c`, `bt_ym.cpp`) | Done: maps, banks, latches, interrupts at lines 112 and 240, both background shapes, sprites, text, flip screen, two YM2203. |
-| Runner (`runtime/host`) | The family's `rh_*` modules, unchanged; `bt_runner.c` / `bt_host.c` adapted from ajax-recomp. |
+| Runner (`runtime/host`) | The `rh_*` modules, unchanged; `bt_runner.c` / `bt_host.c` adapted from ajax-recomp. |
 | Pipeline | Drag-and-drop, `rebuild.bat` and `UPDATE_RUNNERS.bat` run; a full recompile takes about 15 s. |
 
 ## What was checked (2026-12-26)
@@ -30,8 +30,8 @@ Started and last updated 2026-12-26. Played by the owner 2026-12-26: sound and s
 
 ## New drag-and-drop front end, GPL (2026-12-26)
 
-`dragdrop/` was written new (GPL-3.0-or-later) in place of the older PolyForm one: `frontend.py`, the same file in every
-sibling project, a short `blktiger_dragdrop.py` and `boot_test.py` on it, and the `.bat`. It is used as before. `RECOMP_NOPAUSE=1`
+`dragdrop/` was written new (GPL-3.0-or-later) in place of the older PolyForm one: `frontend.py`, a
+short `blktiger_dragdrop.py` and `boot_test.py` on it, and the `.bat`. It is used as before. `RECOMP_NOPAUSE=1`
 skips the key press at the end. Checked with a real romset, bad files and a folder.
 The licence notes say so. No PolyForm code is left in the current files, so the project is GPL-3.0 as a whole.
 

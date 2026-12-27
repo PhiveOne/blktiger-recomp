@@ -3,7 +3,7 @@
 The TP-011 runtime generates the YM3812 (OPL2) sound with ymfm by Aaron Giles,
 [`aaronsgiles/ymfm` at `81aec25ccbb98f4873a255f7551ac4dadac59b4a`](https://github.com/aaronsgiles/ymfm/tree/81aec25ccbb98f4873a255f7551ac4dadac59b4a):
 `src/ymfm.h`, `ymfm_opx.h`, `ymfm_fm.h`, `ymfm_fm.ipp`, `ymfm_misc.*`, `ymfm_opl.*`, `ymfm_pcm.*`, `ymfm_adpcm.*` and
-`ymfm_ssg.*`, copied into each port by `recompiler/toaplanrecomp/build.py` (`ymfm_fm.ipp` with the two quick-state
+`ymfm_ssg.*`, copied into each port by `recompiler/blktigerrecomp/build.py` (`ymfm_fm.ipp` with the two quick-state
 fixes described there). `runtime/tp011_ym.cpp` is this project's interface (timers, interrupt, busy flag, states).
 
 The licence below is the unmodified `LICENSE` file of that revision.

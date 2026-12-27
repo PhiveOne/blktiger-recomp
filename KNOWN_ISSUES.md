@@ -20,7 +20,7 @@ No ROMs, saves, states or logs go in here; refer to them by where they live on t
 - **Symptom:** one to two frames of 28-37 ms in the first five presents; some name "emulate" as the slow part. Two early
   runs also had 5 and 8 hitches, with 1 and 2 audio underruns, while the window's focus and fullscreen state were changing.
 - **Ruled out:** the board model alone never takes more than 1.42 ms a frame (10,800 frames).
-- **Next:** see whether the owner notices it; compare with a sibling port's `[perf]` lines at start.
+- **Next:** see whether the owner notices it; compare with another port's `[perf]` lines at start.
 
 ### B3. Slightly more treble than MAME's recording (OPEN)
 
