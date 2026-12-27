@@ -1,0 +1,13 @@
+# Fetched pinned sources (recompiler/blktigerrecomp/deps.py) and local tools
+external/
+.local/
+build/
+__pycache__/
+*.pyc
+# Never commit game data or player files
+*.zip
+*.pack
+*.state
+*.eeprom
+settings.ini
+BACKUP_PROJECT.bat
