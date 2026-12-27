@@ -1200,10 +1200,18 @@ static void destroy_renderer(void) {
  * missing GPU API. With a shader chosen, the same order for the SDL_GPU device the shader runs on (SPIR-V for Vulkan,
  * DXIL for Direct3D 12: the same picture); without either, the plain chain and no shader, with a notice. */
 static int create_renderer(void) {
-    static const char *const kDrivers[] = {"vulkan", "direct3d12", NULL};
+    /* Vulkan, then Direct3D 12; before them a renderer asked for by name (--vulkan, --d3d, --opengl: rh_main, or
+     * SDL_RENDER_DRIVER). The display shader runs on Vulkan and Direct3D 12 only. */
+    const char *kDrivers[4] = {NULL}, *asked = SDL_GetHint(SDL_HINT_RENDER_DRIVER);
+    int count = 0;
+    if (asked && *asked) kDrivers[count++] = asked;
+    else asked = NULL;
+    if (!asked || strcmp(asked, "vulkan")) kDrivers[count++] = "vulkan";
+    if (!asked || strcmp(asked, "direct3d12")) kDrivers[count++] = "direct3d12";
+    const int gpu_wanted = !asked || !strcmp(asked, "vulkan") || !strcmp(asked, "direct3d12");
     s_shader_on = 0;
 #ifdef RH_GPU_SHADER
-    if (rh_cfg.shader > 0) {
+    if (rh_cfg.shader > 0 && gpu_wanted) {
         for (int i = 0; kDrivers[i] && !s_gpu; i++) {
             s_gpu = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL, false, kDrivers[i]);
             if (!s_gpu) fprintf(stderr, "[runner] display shader: no %s device (%s)\n", kDrivers[i], SDL_GetError());

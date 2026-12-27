@@ -166,6 +166,22 @@ int rh_pack_read(const char *path, const char magic[4], const char inner[8], RhU
 
 /* ---- main ------------------------------------------------------------------------------------------------- */
 
+/* --vulkan, --d3d (Direct3D 12), --d3d11 or --opengl: that renderer for this run, to try it out. Taken out of the
+ * arguments, so the port's own options do not see it; rh_runner.c reads the hint (as it does SDL_RENDER_DRIVER). */
+static int take_renderer(int n, char **args) {
+    static const char *const kSwitches[][2] = {{"--vulkan", "vulkan"}, {"--d3d", "direct3d12"}, {"--d3d12", "direct3d12"},
+                                               {"--d3d11", "direct3d11"}, {"--opengl", "opengl"}};
+    int kept = 0;
+    for (int i = 0; i < n; i++) {
+        const char *driver = NULL;
+        for (size_t k = 0; i && k < sizeof kSwitches / sizeof *kSwitches; k++)
+            if (!strcmp(args[i], kSwitches[k][0])) driver = kSwitches[k][1];
+        if (driver) SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, driver, SDL_HINT_OVERRIDE);
+        else args[kept++] = args[i];
+    }
+    return kept;
+}
+
 int rh_main(int argc, char **argv, int (*execute)(int, char **), const char *title, const char *failed) {
 #ifdef _WIN32
     (void)argc, (void)argv;
@@ -178,14 +194,19 @@ int rh_main(int argc, char **argv, int (*execute)(int, char **), const char *tit
         args[i] = malloc((size_t)len);
         if (args[i]) WideCharToMultiByte(CP_UTF8, 0, wide[i], -1, args[i], len, NULL, NULL);
     }
-    const int result = execute(n, args);
-    if (result && n == 1 && failed) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, failed, NULL);
+    char **given = calloc((size_t)n + 1, sizeof *given); /* (args keeps every string, to free it) */
+    if (!given) return 3;
+    for (int i = 0; i < n; i++) given[i] = args[i];
+    const int count = take_renderer(n, given);
+    const int result = execute(count, given);
+    if (result && count == 1 && failed) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, failed, NULL);
     for (int i = 0; i < n; i++) free(args[i]);
+    free(given);
     free(args);
     LocalFree(wide);
     return result;
 #else
     (void)title, (void)failed;
-    return execute(argc, argv);
+    return execute(take_renderer(argc, argv), argv);
 #endif
 }

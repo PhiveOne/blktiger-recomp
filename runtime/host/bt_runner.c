@@ -264,6 +264,7 @@ static void usage(void) {
             "  --rotate N           turn the picture: 0 none, 1 clockwise 90, 2 180, 3 counter-clockwise 90\n"
             "  --wav FILE             the sound as heard: 48 kHz stereo WAV (headless)\n"
             "  --wav-chip FILE        the board's own stereo mix at 49,715 Hz (headless)\n"
+            "  --vulkan, --d3d, --d3d11, --opengl  the renderer to try in this run (--d3d: Direct3D 12)\n"
             "  -f, --fullscreen     start in fullscreen\n",
             BT_TITLE);
 }

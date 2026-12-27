@@ -40,7 +40,8 @@ int rh_pack_read(const char *path, const char magic[4], const char inner[8], RhU
                  RhRegion *regions, const char *const *names, unsigned count);
 
 /* main(): on Windows the arguments as UTF-8 (a folder's name in any language) and, when the program fails with no
- * argument (a double click), a message box saying why; elsewhere argc/argv as given. */
+ * argument (a double click), a message box saying why; elsewhere argc/argv as given. Takes --vulkan, --d3d (--d3d12),
+ * --d3d11 and --opengl out of the arguments: the renderer to try in this run. */
 int rh_main(int argc, char **argv, int (*execute)(int argc, char **argv), const char *title, const char *failed);
 
 #ifdef __cplusplus

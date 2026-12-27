@@ -94,6 +94,9 @@ The shader is off by default (`[video] shader = 0`).
 - **Shader on:** it goes through SDL's GPU renderer, on a Vulkan or else a Direct3D 12 device. Without either, the picture
   is plain and a notice says so.
 - The performance overlay's GPU row shows which one is in use.
+- **To try another renderer**, start the port with a switch: `Play.bat --vulkan`, `--d3d` (Direct3D 12), `--d3d11` or
+  `--opengl`. It holds for that run only. If that one cannot start, the usual order follows. The shader stays off with
+  `--d3d11` and `--opengl`.
 
 ### Good to know
 
