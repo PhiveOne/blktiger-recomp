@@ -240,7 +240,7 @@ static void draw_game(int dim) {
     SDL_RenderClear(s_ren);
     if (!s_game.tex) return;
     /* (the shader reconstructs sharp or smooth pixels itself from bilinear samples, as in pcenginerecomp) */
-    SDL_SetTextureScaleMode(s_game.tex, s_shader_on || rh_cfg.linear_filter ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+    SDL_SetTextureScaleMode(s_game.tex, s_shader_on ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
     const Uint8 keep = (Uint8)(dim ? 255 - (rh_cfg.dim < 0 ? 0 : rh_cfg.dim > 100 ? 100 : rh_cfg.dim) * 255 / 100 : 255);
     SDL_SetTextureColorMod(s_game.tex, keep, keep, keep); /* (the shader multiplies by it too: dimming still works) */
     const SDL_Rect r = game_rect();

@@ -141,7 +141,6 @@ static void read_value(const char *sec, const char *k, const char *v) {
     if (!strcmp(sec, "video")) {
         if (!strcmp(k, "window_scale")) c->window_scale = clampi(n, 1, 8);
         else if (!strcmp(k, "fullscreen")) c->fullscreen = clampi(n, 0, 2);
-        else if (!strcmp(k, "linear_filter")) c->linear_filter = n != 0;
         else if (!strcmp(k, "integer_scale")) c->integer_scale = n != 0;
         else if (!strcmp(k, "rotate")) c->rotate = clampi(n, 0, 3);
         else if (!strcmp(k, "aspect")) c->aspect = clampi(n, 0, 1);
@@ -248,12 +247,12 @@ int rh_config_save(const char *path) {
     fprintf(f, "; Settings of this port, written when its menu closes and when it quits (edit them with the game closed).\n"
                "; Keys are SDL scancodes; controller buttons are SDL gamepad numbers: 0 A (bottom), 1 B (right), 2 X (left),\n"
                "; 3 Y (top), 4 Back, 5 Guide, 6 Start, 7 L3, 8 R3, 9 LB, 10 RB, 11-14 d-pad up, down, left, right.\n\n");
-    fprintf(f, "[video]\nwindow_scale = %d\nfullscreen = %d ; 0 window, 1 borderless, 2 exclusive\nlinear_filter = %d\n"
+    fprintf(f, "[video]\nwindow_scale = %d\nfullscreen = %d ; 0 window, 1 borderless, 2 exclusive\n"
                "integer_scale = %d\naspect = %d ; 0 the monitor's shape, 1 square pixels\n"
                "rotate = %d ; quarter turns clockwise, for a monitor on its side\nperf_overlay = %d\n"
                "perf_overlay_position = %d ; 0 top left, 1 top right, 2 bottom left, 3 bottom right\n"
                "pacing_mode = %s ; vrr, vsync or timer\n",
-            c->window_scale, c->fullscreen, c->linear_filter, c->integer_scale, c->aspect, c->rotate, c->perf_overlay,
+            c->window_scale, c->fullscreen, c->integer_scale, c->aspect, c->rotate, c->perf_overlay,
             c->perf_corner, pace[c->pacing < 0 || c->pacing > 2 ? 0 : c->pacing]);
     fprintf(f, "shader = %d ; 0 off, 1 sharp, 2 CRT, 3 smooth, 4 LCD, 5 mono, 6 CRT mask\n"
                "shader_scanline = %d\nshader_mask = %d\nshader_grid = %d\nshader_vignette = %d\n"

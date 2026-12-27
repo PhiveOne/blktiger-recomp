@@ -220,7 +220,6 @@ void build() {
 
     toggle(kGraphics, "Whole-number scale", "The picture only at whole multiples of its size (sharp, with borders).",
            &c.integer_scale);
-    toggle(kGraphics, "Smooth picture", "The picture filtered when scaled, rather than sharp pixels.", &c.linear_filter);
     valued(kGraphics, "Frame pacing",
            "VRR: the game's 60 Hz with vsync (G-Sync, FreeSync). VSYNC: a 60/120/240 Hz display paces the game. "
            "Timer: the game's 60 Hz, vsync off.",

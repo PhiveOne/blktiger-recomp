@@ -53,7 +53,7 @@ enum { RH_PACE_VRR, RH_PACE_VSYNC, RH_PACE_TIMER };
 
 typedef struct {
     /* [video] */
-    int window_scale, fullscreen /* 0 window, 1 borderless, 2 exclusive */, linear_filter, integer_scale;
+    int window_scale, fullscreen /* 0 window, 1 borderless, 2 exclusive */, integer_scale;
     int rotate /* quarter turns clockwise */, aspect /* 0 the monitor's shape, 1 square pixels */;
     int perf_overlay, perf_corner, pacing;
     /* Graphics > Shader (0 off, 1 sharp, 2 CRT, 3 smooth, 4 LCD, 5 mono, 6 CRT mask) and its Shader settings page,
