@@ -102,7 +102,10 @@ void LogHitch(uint64_t now_ns, double ms) {
     if (at > 0 && at < static_cast<int>(sizeof line))
         std::snprintf(line + at, sizeof line - at, ") sound %.0f ms buffered%s", s_audio_ms,
                       s_underruns != s_underruns_seen ? ", ran dry" : "");
-    std::fprintf(stderr, "%s\n", line);
+    // In one write: stderr is unbuffered, and fprintf's write per character held the next frame up by as much as 300 ms
+    const size_t n = std::min(std::strlen(line), sizeof line - 2);
+    line[n] = '\n';
+    std::fwrite(line, 1, n + 1, stderr);
 }
 
 // Super3D's Cobalt theme

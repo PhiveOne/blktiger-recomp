@@ -1133,6 +1133,25 @@ static void frame_priority(int on) {
     if (SDL_GetNumLogicalCPUCores() >= 4) SDL_SetCurrentThreadPriority(on ? SDL_THREAD_PRIORITY_TIME_CRITICAL : SDL_THREAD_PRIORITY_NORMAL);
 }
 
+/* Black frames at the machine's rate before its first one: a new swap chain stalls once for 25-50 ms, at about its sixth
+ * present, which would hold up the game and run its sound dry. Nothing is sent to the sound device meanwhile. */
+#define WARM_UP_FRAMES 20
+static void warm_up(void) {
+    if (!presenting()) return;
+    const uint64_t ticks = (uint64_t)(frame_seconds() * (double)SDL_GetPerformanceFrequency());
+    uint64_t next = SDL_GetPerformanceCounter();
+    for (int i = 0; i < WARM_UP_FRAMES; i++) {
+        SDL_PumpEvents(); /* (kept for the loop; the window answers meanwhile) */
+        SDL_SetRenderDrawColor(s_ren, 0, 0, 0, 255);
+        SDL_RenderClear(s_ren);
+        SDL_RenderPresent(s_ren);
+        next += ticks;
+        const uint64_t now = SDL_GetPerformanceCounter();
+        if (next > now) wait_until(next);
+        else next = now;
+    }
+}
+
 /* The players' controls to the machine and one frame of it */
 static void run_frame(void) {
     uint32_t masks[RH_MAX_PLAYERS];
@@ -1339,6 +1358,7 @@ int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
     timer_open(1);
     frame_priority(1);
     pacing_update();
+    warm_up();
 
     const uint64_t freq = SDL_GetPerformanceFrequency();
     uint64_t frame_ticks = (uint64_t)(frame_seconds() * (double)freq);
