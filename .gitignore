@@ -11,3 +11,4 @@ __pycache__/
 *.eeprom
 settings.ini
 BACKUP_PROJECT.bat
+RECOMP_ROMS.bat
