@@ -38,8 +38,8 @@ python -m blktigerrecomp identify ..\blktiger.zip
 python ..\dragdrop\boot_test.py "..\.local\ports\Black Tiger"
 ```
 
-**After editing `runtime\`**, `rebuild.bat` recompiles every built port in `.local\ports` incrementally, without
-regenerating its code (close the game first; `rebuild.bat nopause` for scripts). A change to `recompiler\` needs a
+**After editing `runtime\`**, `UPDATE_RUNNERS.bat` recompiles every built port in `.local\ports` incrementally, without
+regenerating its code (close the game first; `UPDATE_RUNNERS.bat nopause` for scripts). A change to `recompiler\` needs a
 recompile instead.
 
 Options: `--title`, `--out`, `--passes N` (refine passes, default 3), `--frames N` (frames per refine run, default

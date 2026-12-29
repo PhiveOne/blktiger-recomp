@@ -11,7 +11,7 @@ Started and last updated 2026-12-26. Played by the owner 2026-12-26: sound and s
 | Native code (`codegen.py`) | Done: 294,812 main and 32,768 sound Z80 positions sharing 623 bodies; 33 MCU instructions. The refine route finds nothing left to translate. |
 | Board model (`bt_machine.c`, `bt_mcu.c`, `bt_ym.cpp`) | Done: maps, banks, latches, interrupts at lines 112 and 240, both background shapes, sprites, text, flip screen, two YM2203. |
 | Runner (`runtime/host`) | The `rh_*` modules, unchanged; `bt_runner.c` / `bt_host.c` adapted from ajax-recomp. |
-| Pipeline | Drag-and-drop, `rebuild.bat` and `UPDATE_RUNNERS.bat` run; a full recompile takes about 15 s. |
+| Pipeline | Drag-and-drop and `UPDATE_RUNNERS.bat` run; a full recompile takes about 15 s. |
 
 ## What was checked (2026-12-26)
 

@@ -23,7 +23,7 @@ Static recompiler for Capcom's Black Tiger (MAME set `blktiger`), structured aft
 ```sh
 cd recompiler && python -m blktigerrecomp recompile ../blktiger.zip   # build + refine + verify (about 15 s)
 python dragdrop/boot_test.py ".local/ports/Black Tiger"               # headless boot check
-rebuild.bat                                                           # incremental rebuild after a runtime/ edit
+UPDATE_RUNNERS.bat                                                    # incremental rebuild after a runtime/ edit
 ```
 
 The romset is at `C:\agent\references\mame\roms\blktiger.zip`. References come from
