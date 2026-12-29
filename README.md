@@ -69,7 +69,7 @@ save and load their own numbered slot.
 | Hold F1..F9 | Loads the state from that slot (slots 7 and 8: hold Ctrl+F7 / Ctrl+F8) |
 | F7 | Save state browser |
 | F8 | Rewind (off until it is switched on in the States page) |
-| F10 | Performance overlay; Ctrl+arrows move it to another corner |
+| F10 | Performance overlay ([what it shows](docs/OVERLAY.md)); Ctrl+arrows move it to another corner |
 | F11 | Fullscreen |
 | F12 | Saves the picture as the port's title screen |
 
@@ -119,6 +119,7 @@ runtime/                    the board model (bt_machine.c), the i8751 (bt_mcu.c)
 runtime/host/               SDL3 runner, Esc menu, settings.ini, cheats, input map, states and rewind
 dragdrop/                   Recompile Black Tiger ROM.bat, blktiger_dragdrop.py, frontend.py, boot_test.py
 tools/update_runners.py     UPDATE_RUNNERS.bat: the port built again on the current runner
+docs/                       OVERLAY.md (the performance overlay)
 licenses/, THIRD-PARTY-LICENSES.md
 PROGRESS.md                 current state and next steps
 FINDINGS.md                 lessons learned
