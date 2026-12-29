@@ -136,11 +136,6 @@ def built(slug):
 def prepare():
     """What the recompiles would otherwise all do at the same moment: fetch the pinned sources, build the recompiler."""
     if KIND == "x2":
-        if not (ROOT / "build.bat").is_file():               # what build.bat does, for a project without it
-            for command in (["cmake", "-S", ".", "-B", "build", "-G", "Ninja"], ["cmake", "--build", "build"]):
-                if subprocess.run(command, cwd=ROOT).returncode:
-                    raise SystemExit("the recompiler itself did not build; see the messages above")
-            os.utime(front.EXE)                              # (cargo keeps the old file when nothing changed)
         front.ensure_built()
     elif hasattr(getattr(front, "pipeline", None), "deps"):
         front.pipeline.deps.require_all()
