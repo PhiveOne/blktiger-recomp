@@ -9,7 +9,7 @@ set "PORTS="
 if "%~1"=="" goto run
 if /i "%~1"=="nopause" set "WAIT=0"
 if /i not "%~1"=="nopause" set PORTS=%PORTS% "%~f1"
-shift
+shift /1
 goto args
 :run
 where python >nul 2>nul
