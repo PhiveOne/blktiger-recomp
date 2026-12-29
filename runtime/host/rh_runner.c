@@ -26,6 +26,7 @@
 #include "rh_runner.h"
 #include "rh_states.h"
 #include "rh_ui.h"
+#include "rh_vulkan.h"
 #include "rh_display_shader.h"
 
 static const RhMachine *M;
@@ -497,6 +498,7 @@ static void audio_apply(void) {} /* (volume and sound on are read each frame) */
  * 4 times the machine's rate, the display paces it (a frame every n refreshes; the sound's rate follows). Timer: the
   * machine's timer, vsync off. */
 static int s_vsync;      /* the renderer waits for the display */
+static double s_hz;      /* the display's refresh rate, 0: not known */
 static int s_lock;       /* refreshes per machine frame when the display paces it; 0: the timer does */
 static int s_lock_count; /* refreshes since the last frame */
 static int s_lock_frames;
@@ -520,6 +522,7 @@ static void pacing_update(void) {
         s_vsync = want;
     }
     const double rate = 1.0 / frame_seconds(), hz = display_refresh();
+    s_hz = hz;
     int lock = 0;
     if (rh_cfg.pacing == RH_PACE_VSYNC && s_vsync && hz > 0 && !s_fast_forward) {
         const int n = (int)(hz / rate + 0.5);
@@ -598,6 +601,9 @@ static void wait_until(uint64_t target) {
 #endif
     }
 }
+
+/* Kept between a frame's work and its time to be shown, for a frame slower than the last ones */
+#define WORK_MARGIN_MS 1.5
 
 static int presenting(void) {
     return s_win && !(SDL_GetWindowFlags(s_win) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED));
@@ -1298,6 +1304,7 @@ static void renderer_rebuild(void) {
 
 int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
     M = machine;
+    rh_vulkan_install(); /* (Vulkan with vsync: no frames waiting in line; before SDL loads Vulkan) */
     /* SDL3 reports gamepad buttons by place (as on an Xbox pad), which the settings and PortBox expect —
      * SDL2 needed SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS = "0" for this; SDL3 has no such hint */
     if (!SDL_Init(SDL_INIT_VIDEO) || !SDL_Init(SDL_INIT_AUDIO) || !SDL_Init(SDL_INIT_GAMEPAD)) {
@@ -1365,6 +1372,7 @@ int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
     double paced_seconds = frame_seconds(); /* (a machine whose rate moves, as an ST-V changing video mode: paced again) */
     const double tick_ms = 1000.0 / (double)freq;
     uint64_t next = SDL_GetPerformanceCounter(), last_present = 0;
+    double work_ms = 0; /* a frame's work, input to picture: its slowest lately */
     int was[RH_NHK] = {0}; /* player 1's controller hotkeys held last frame */
     fprintf(stderr, "[runner] %s (settings: %s)\n", M->title, exe_relative("settings.ini"));
     while (s_running) {
@@ -1374,6 +1382,15 @@ int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
             paced_seconds = frame_seconds();
             frame_ticks = (uint64_t)(paced_seconds * (double)freq);
             pacing_update();
+        }
+        /* On the timer, the wait for the frame's time comes before its input is read, all but the time its work takes: the
+         * picture then holds the buttons as they were just before it is shown, not a frame earlier */
+        const uint64_t t_wait = SDL_GetPerformanceCounter();
+        if (!s_lock) {
+            next += frame_ticks;
+            const uint64_t lead = (uint64_t)((work_ms + WORK_MARGIN_MS) / tick_ms);
+            if (t_wait > next + frame_ticks * 4) next = t_wait; /* (behind: no catching up) */
+            else if (next > t_wait + lead) wait_until(next - lead);
         }
         const uint64_t t_start = SDL_GetPerformanceCounter();
         while (SDL_PollEvent(&ev)) {
@@ -1492,13 +1509,15 @@ int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
         toast_update();
         const uint64_t t_host = SDL_GetPerformanceCounter();
 
-        /* Locked to vsync, presenting waits for the display. Otherwise wait for the frame's time, then present */
-        if (!s_lock) {
-            next += frame_ticks;
-            const uint64_t now = SDL_GetPerformanceCounter();
-            if (now > next + frame_ticks * 4) next = now; /* (behind: no catching up) */
-            else if (next > now) wait_until(next);
+        if (runs) {
+            double ms = (double)(t_host - t_start) * tick_ms;
+            if (ms > paced_seconds * 1000.0) ms = paced_seconds * 1000.0; /* (a state saved, say: soon forgotten) */
+            work_ms = ms > work_ms ? ms : work_ms - (work_ms - ms) * 0.01;
+            rh_vulkan_pace(work_ms, paced_seconds * 1000.0, s_hz > 0 ? 1000.0 / s_hz : 0, s_lock);
         }
+
+        /* Locked to vsync, presenting waits for the display. Otherwise wait out what is left of the frame's time */
+        if (!s_lock) wait_until(next);
         const uint64_t t_present = SDL_GetPerformanceCounter();
         if (presenting()) {
             draw_game(0);
@@ -1513,7 +1532,7 @@ int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
             const double stages[PERF_STAGE_COUNT] = {
                 (double)(t_events - t_start) * tick_ms,      (double)(t_emulate - t_events - audio_ticks) * tick_ms,
                 (double)audio_ticks * tick_ms,               (double)(t_host - t_emulate) * tick_ms,
-                (double)(t_present - t_host) * tick_ms,      (double)(t_end - t_present) * tick_ms};
+                (double)(t_present - t_host + t_start - t_wait) * tick_ms,      (double)(t_end - t_present) * tick_ms};
             perf_overlay_stages(stages, s_audio_open ? audio_out_buffered_ms() : 0, s_audio_open ? audio_out_underruns() : 0);
             perf_overlay_presented((uint64_t)((double)t_end * 1e9 / (double)freq), runs, 1.0 / frame_seconds());
         }

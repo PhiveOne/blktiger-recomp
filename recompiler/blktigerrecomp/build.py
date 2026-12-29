@@ -21,7 +21,7 @@ Z80_DISPATCH = '    const uint8_t opcode = nextb(z);\n    cyc += exec_opcode(z, 
 Z80_IM0_DISPATCH = '      cyc += exec_opcode(z, z->irq_data);'
 TARGET = 'BlktigerPort'
 # The runner (runtime/host/bt_runner.c on the shared rh_* modules; taitox2-recomp-fork, GPL-3.0-or-later)
-HOST_SOURCES = ('host/bt_runner.c', 'host/bt_host.c', 'host/rh_runner.c', 'host/rh_headless.c', 'host/rh_config.c',
+HOST_SOURCES = ('host/bt_runner.c', 'host/bt_host.c', 'host/rh_runner.c', 'host/rh_vulkan.c', 'host/rh_headless.c', 'host/rh_config.c',
                 'host/rh_input_sdl2.c', 'host/rh_menu.cpp', 'host/rh_states.c', 'host/rh_cheats.c', 'host/rh_ui.cpp',
                 'host/recomp-common/menu.cpp', 'host/perf_overlay.cpp', 'host/audio_out.c')
 BOARD_SOURCES = ('bt_machine.c', 'bt_mcu.c', 'bt_ym.cpp')
