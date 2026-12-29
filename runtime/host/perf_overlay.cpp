@@ -114,6 +114,12 @@ constexpr Color kAccent{79, 158, 255, 255}, kAccent2{130, 217, 255, 255}, kText{
 constexpr uint32_t kPanel = 0x001D140Fu; // (red low; its alpha is the menu's opacity: perf_overlay_set_opacity)
 int s_opacity = 75;
 
+// The Native row: the share of the last half second's guest work that translated code ran, %; below 0, no row
+constexpr int kExecutionFrames = 30;
+double s_native = -1;
+uint64_t s_native_from = 0, s_interpreted_from = 0;
+int s_execution_frames = 0;
+
 Color WithAlpha(Color c, int a) {
     c.a = static_cast<uint8_t>(std::clamp(a, 0, 255));
     return c;
@@ -166,6 +172,17 @@ void perf_overlay_set_opacity(int percent) { s_opacity = std::clamp(percent, 0, 
 
 void perf_overlay_set_backend(const char *text) {
     std::snprintf(s_backend, sizeof s_backend, "%s", text ? text : "");
+}
+
+void perf_overlay_execution(uint64_t native, uint64_t interpreted) {
+    // (unsigned differences: a state loaded may set the counts back, which starts the measure again)
+    const uint64_t n = native - s_native_from, i = interpreted - s_interpreted_from;
+    const bool back = (n | i) >> 63;
+    if (s_execution_frames && !back && ++s_execution_frames <= kExecutionFrames) return;
+    if (s_execution_frames && !back && n + i) s_native = 100.0 * static_cast<double>(n) / (static_cast<double>(n) + static_cast<double>(i));
+    s_native_from = native;
+    s_interpreted_from = interpreted;
+    s_execution_frames = 1;
 }
 
 void perf_overlay_presented(uint64_t now_ns, int board_frames, double target_hz) {
@@ -275,6 +292,11 @@ const uint32_t *perf_overlay_draw(int out_height, int *width_out, int *height_ou
     if (s_underruns) {
         Row r{"Dry", {}, "times", kWarn};
         std::snprintf(r.value, sizeof r.value, "%u", s_underruns);
+        rows.push_back(r);
+    }
+    if (s_native >= 0) {
+        Row r{"Native", {}, "%", kText};
+        std::snprintf(r.value, sizeof r.value, "%.1f", s_native);
         rows.push_back(r);
     }
     if (*s_pacing) {

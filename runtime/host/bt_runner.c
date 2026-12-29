@@ -231,6 +231,12 @@ static uint32_t game_controls(void) {
     return mask;
 }
 
+/* The performance overlay's Native row (instructions of the three processors) */
+static void machine_execution(uint64_t *native, uint64_t *interpreted) {
+    *native = rr_bt_native_z80[0] + rr_bt_native_z80[1] + rr_bt_native_mcu;
+    *interpreted = rr_bt_interpreted_z80[0] + rr_bt_interpreted_z80[1] + rr_bt_interpreted_mcu;
+}
+
 static int play(int fullscreen) {
     static const RhCheatBus bus = {cheat_read, cheat_write, 1, "E2A1:09"};
     dip_rows();
@@ -241,6 +247,7 @@ static int play(int fullscreen) {
     m.picture = machine_picture, m.shape = machine_shape, m.frame = machine_frame, m.audio = machine_audio;
     m.state_image = machine_state_image, m.state_apply = machine_state_apply;
     m.state_save = machine_state_save, m.state_load = machine_state_load, m.reset = bt_host_reset_machine;
+    m.execution = machine_execution;
     m.cheats = &bus, m.extras = s_dip_rows, m.nextras = s_dip_nrows;
     return rh_runner_play(&m, fullscreen);
 }

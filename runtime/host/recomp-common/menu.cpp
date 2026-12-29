@@ -157,9 +157,17 @@ void Menu::PageRows(const std::string &name, bool tabbed) {
             m_rows.push_back({kRowCommand, i, ""});
         }
     }
+    // (local change: a page whose row follows a feature of this page is left to it, below)
+    const auto follows = [&](const MenuPage &under, const std::string &title) {
+        return !tabbed && !title.empty() && under.after == title;
+    };
+    const auto placed = [&](const MenuPage &under) {
+        return std::any_of(m_config.features.begin(), m_config.features.end(),
+                           [&](const MenuFeature &f) { return f.category == name && follows(under, f.title); });
+    };
     const auto pages = [&] {
         for (const MenuPage &under : m_config.pages) {
-            if (under.parent == name && under.name != name && Exists(under.name) && !(tabbed && InTab(under.name))) {
+            if (under.parent == name && under.name != name && Exists(under.name) && !(tabbed && InTab(under.name)) && !placed(under)) {
                 m_rows.push_back({kRowPage, 0, under.name});
             }
         }
@@ -176,6 +184,11 @@ void Menu::PageRows(const std::string &name, bool tabbed) {
             m_rows.push_back({kRowFeature, i, ""});
             if (Favourites(i)) {
                 m_rows.push_back({kRowFavourites, i, ""});
+            }
+            for (const MenuPage &under : m_config.pages) { // (local change)
+                if (under.parent == name && under.name != name && Exists(under.name) && follows(under, m_config.features[i].title)) {
+                    m_rows.push_back({kRowPage, 0, under.name});
+                }
             }
         }
     }

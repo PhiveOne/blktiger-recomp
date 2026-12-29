@@ -453,7 +453,7 @@ static void toggle_fullscreen(void) {
     settings_save();
 }
 
-/* Fullscreen hides the pointer once the mouse has been still for Display > Hide the mouse after; any mouse event
+/* Fullscreen hides the pointer once the mouse has been still for Display > Hide mouse in fullscreen after; any mouse event
  * shows it again. Called with each event, and with NULL once a frame. */
 static void cursor_autohide_update(const SDL_Event *ev) {
     static uint64_t moved;
@@ -1534,6 +1534,11 @@ int rh_runner_play(const RhMachine *machine, int start_fullscreen) {
                 (double)audio_ticks * tick_ms,               (double)(t_host - t_emulate) * tick_ms,
                 (double)(t_present - t_host + t_start - t_wait) * tick_ms,      (double)(t_end - t_present) * tick_ms};
             perf_overlay_stages(stages, s_audio_open ? audio_out_buffered_ms() : 0, s_audio_open ? audio_out_underruns() : 0);
+            if (M->execution) {
+                uint64_t native = 0, interpreted = 0;
+                M->execution(&native, &interpreted);
+                perf_overlay_execution(native, interpreted);
+            }
             perf_overlay_presented((uint64_t)((double)t_end * 1e9 / (double)freq), runs, 1.0 / frame_seconds());
         }
         pacing_presented(last_present ? (double)(t_end - last_present) * tick_ms : 0);

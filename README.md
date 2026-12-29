@@ -67,7 +67,7 @@ save and load their own numbered slot.
 | Esc | Opens the menu |
 | Shift+F1..F9 | Saves a state to that slot |
 | Hold F1..F9 | Loads the state from that slot (slots 7 and 8: hold Ctrl+F7 / Ctrl+F8) |
-| F7 | Save state browser |
+| F7 | State browser |
 | F8 | Rewind (off until it is switched on in the States page) |
 | F10 | Performance overlay ([what it shows](docs/OVERLAY.md)); Ctrl+arrows move it to another corner |
 | F11 | Fullscreen |
@@ -84,7 +84,7 @@ save and load their own numbered slot.
 
 The shader is off by default (`[video] shader = 0`).
 
-- **Shader:** Off, Sharp, CRT, Smooth, LCD, Mono, CRT mask.
+- **Shader:** Off, Sharp, CRT, Smooth, LCD, Monochrome, CRT with mask.
 - **Shader settings:** scanlines, mask, grid, vignette, brightness, saturation, softness, persistence.
 - It is pcenginerecomp's display shader, `runtime/host/shaders/display.hlsl`.
 

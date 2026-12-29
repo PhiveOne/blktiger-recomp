@@ -104,6 +104,8 @@ struct MenuPage {
     bool counts = true;      // its row says how many of its features are on
     // Speed and Mute rows at the top of this page, rather than on the first page (other kinds are left out here)
     std::vector<MenuRow::Kind> rows = {};
+    // (local change) The title of the parent's feature its row comes right under ("": before all of the features)
+    std::string after = {};
 };
 
 // A tab of the tabbed menu (MenuConfig::tabs): the rows of its pages one after another (each page's under a heading of

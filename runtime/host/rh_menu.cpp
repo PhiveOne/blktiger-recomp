@@ -39,7 +39,7 @@ int players = 2;
 std::string control_names[RH_NCTRL];
 const RhMenuExtra *extras;
 unsigned display_features = RH_MENU_ROTATE;
-std::string shape_name = "Monitor",
+std::string shape_name = "Original",
             shape_about = "The cabinet monitor's shape (4:3 or 16:9), or the picture's pixels square.";
 int nextras;
 bool stale; // (the rows to build again, once the menu is out of the call that changed them)
@@ -173,8 +173,8 @@ std::string padded(std::string s, size_t n) {
     return s;
 }
 
-const char *const hotkey_titles[RH_NHK] = {"Menu", "Save", "Load (hold)", "Fast forward", "Fullscreen", "Browser",
-                                           "Rewind"};
+const char *const hotkey_titles[RH_NHK] = {"Esc menu", "Save state", "Load state", "Fast forward", "Fullscreen",
+                                           "State browser", "Rewind"};
 bool state_hotkey(int hk) { return hk == RH_HK_SAVE || hk == RH_HK_LOAD || hk == RH_HK_STATES || hk == RH_HK_REWIND; }
 
 std::string hotkey_pad(int hk) {
@@ -203,32 +203,32 @@ void build() {
     commands.clear();
     RhConfig &c = rh_cfg;
 
-    valued(kDisplay, "Fullscreen", "In a window, a borderless window over the whole screen, or the screen's own mode.",
-           {"Window", "Borderless", "Exclusive"}, {0, 1, 2}, &c.fullscreen, RH_APPLY_FULLSCREEN);
-    valued(kDisplay, "Window size", "The window's size, in times the game's picture.", numbered(1, 6, 1, "%dx"),
+    valued(kDisplay, "Screen mode", "In a window, a borderless window over the whole screen, or the screen's own mode.",
+           {"Windowed", "Borderless fullscreen", "Exclusive fullscreen"}, {0, 1, 2}, &c.fullscreen, RH_APPLY_FULLSCREEN);
+    valued(kDisplay, "Window scale", "The window's size, in times the game's picture.", numbered(1, 6, 1, "%dx"),
            {1, 2, 3, 4, 5, 6}, &c.window_scale, RH_APPLY_WINDOW);
-    valued(kDisplay, "Shape", shape_about.c_str(), {shape_name, "Square pixels"}, {0, 1}, &c.aspect, RH_APPLY_WINDOW);
+    valued(kDisplay, "Aspect ratio", shape_about.c_str(), {shape_name, "Square pixels"}, {0, 1}, &c.aspect, RH_APPLY_WINDOW);
     if (display_features & RH_MENU_ROTATE)
         valued(kDisplay, "Rotate", "Turns the picture, for a monitor on its side.",
-               {"None", "Right", "Upside down", "Left"}, {0, 1, 2, 3}, &c.rotate, RH_APPLY_WINDOW);
-    valued(kDisplay, "Game dimming", "How dark the game is behind the menu.", numbered(0, 100, 10, "%d%%"),
+               {"None", "Clockwise", "Upside down", "Counter-clockwise"}, {0, 1, 2, 3}, &c.rotate, RH_APPLY_WINDOW);
+    valued(kDisplay, "Game dimming behind the menu", "How dark the game is behind the menu.", numbered(0, 100, 10, "%d%%"),
            {0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100}, &c.dim, -1);
     valued(kDisplay, "Menu opacity", "How much of the game shows through the menu.", numbered(30, 100, 5, "%d%%"),
            {30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100}, &c.opacity, -1); /* (steps of 5: the default 75) */
-    valued(kDisplay, "Hide the mouse after", "In fullscreen, the pointer goes after this long without moving.",
+    valued(kDisplay, "Hide mouse in fullscreen after", "The pointer goes after this long without moving.",
            numbered(1, 10, 1, "%d s"), {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, &c.mouse_hide, -1);
 
-    toggle(kGraphics, "Whole-number scale", "The picture only at whole multiples of its size (sharp, with borders).",
+    toggle(kGraphics, "Integer scaling", "The picture only at whole multiples of its size (sharp, with borders).",
            &c.integer_scale);
     valued(kGraphics, "Frame pacing",
            "VRR: the game's 60 Hz with vsync (G-Sync, FreeSync). VSYNC: a 60/120/240 Hz display paces the game. "
            "Timer: the game's 60 Hz, vsync off.",
-           {"VRR", "VSYNC", "Timer"}, {RH_PACE_VRR, RH_PACE_VSYNC, RH_PACE_TIMER}, &c.pacing, RH_APPLY_PACING);
+           {"VRR", "VSync", "Timer"}, {RH_PACE_VRR, RH_PACE_VSYNC, RH_PACE_TIMER}, &c.pacing, RH_APPLY_PACING);
     toggle(kGraphics, "Performance overlay", "Frame times and speed in a corner (F10).", &c.perf_overlay);
-    valued(kGraphics, "Overlay corner", "Where the performance overlay goes.",
+    valued(kGraphics, "Overlay position", "The corner the performance overlay goes in.",
            {"Top left", "Top right", "Bottom left", "Bottom right"}, {0, 1, 2, 3}, &c.perf_corner, -1);
     // Graphics > Shader and its page, as pcenginerecomp's pause menu has them (its display shader, display.hlsl)
-    valued(kGraphics, "Shader", "A look for the picture.", {"Off", "Sharp", "CRT", "Smooth", "LCD", "Mono", "CRT mask"},
+    valued(kGraphics, "Shader", "A look for the picture.", {"Off", "Sharp", "CRT", "Smooth", "LCD", "Monochrome", "CRT with mask"},
            {0, 1, 2, 3, 4, 5, 6}, &c.shader, RH_APPLY_SHADER);
     valued(kShader, "Scanlines", "How dark the lines between the picture's lines are.", numbered(0, 100, 2, "%d%%"),
            stepped(0, 100, 2), &c.shader_scanline, RH_APPLY_SHADER_PARAMS);
@@ -251,27 +251,33 @@ void build() {
     valued(kAudio, "Volume", "How loud the game is.", numbered(0, 100, 10, "%d%%"),
            {0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100}, &c.volume, RH_APPLY_AUDIO);
 
-    command(kStates, "Save state browser", "The nine slots with their pictures (F7).", [] { return int(RH_MENU_STATES); });
+    command(kStates, "State browser", "The nine slots with their pictures (F7).", [] { return int(RH_MENU_STATES); });
     command(kStates, "Rewind", "Back to a moment of the last minutes of play (F8).", [] { return int(RH_MENU_REWIND); });
     toggle(kStates, "Rewind on", "Keeps snapshots of the game to go back to (memory: a snapshot is the whole game).",
            &c.rewind_on, RH_APPLY_REWIND);
-    valued(kStates, "Rewind snapshots", "How many are kept.", {"5", "10", "20", "30", "60"}, {5, 10, 20, 30, 60},
+    valued(kStates, "Snapshots kept", "How many snapshots rewind keeps.", {"5", "10", "20", "30", "60"}, {5, 10, 20, 30, 60},
            &c.rewind_depth, RH_APPLY_REWIND);
-    valued(kStates, "Rewind every", "The time between snapshots.", {"1/4 s", "1/2 s", "1 s", "2 s", "5 s"},
+    valued(kStates, "Snapshot interval", "The time between rewind's snapshots.", {"0.25 s", "0.5 s", "1 s", "2 s", "5 s"},
            {15, 30, 60, 120, 300}, &c.rewind_interval, RH_APPLY_REWIND);
-    features.push_back({recomp::MenuFeature{kStates, "Load key held for",
-                                            "How long F1-F9 or the load button is held to load (0: at once).",
-                                            {"At once", "1/2 s", "1 s", "1.5 s", "2 s", "3 s"}},
-                        [] { return place_of(int(rh_cfg.load_hold * 10 + 0.5f), {0, 5, 10, 15, 20, 30}); },
+    // The time the hold bar takes to fill: 0 to 10 s in quarters of a second
+    std::vector<std::string> holds{"At once"};
+    for (int quarters = 1; quarters <= 40; quarters++) {
+        char b[16];
+        snprintf(b, sizeof b, "%g s", quarters * 0.25);
+        holds.push_back(b);
+    }
+    features.push_back({recomp::MenuFeature{kStates, "Hold to load",
+                                            "How long F1-F9 or the load button is held to load: the time the bar takes to fill.",
+                                            holds},
+                        [] { return place_of(int(rh_cfg.load_hold * 100 + 0.5f), stepped(0, 1000, 25)); },
                         [](int i) {
-                            static const float s[] = {0, 0.5f, 1, 1.5f, 2, 3};
-                            rh_cfg.load_hold = s[i];
+                            rh_cfg.load_hold = i * 0.25f;
                             rh_menu_host_apply(RH_APPLY_LOAD_HOLD);
                         }});
-    toggle(kStates, "Controller state buttons", "Player 1's controller saves, loads and opens the browser and rewind.",
+    toggle(kStates, "Controller state shortcuts", "Player 1's controller saves, loads and opens the browser and rewind.",
            &c.pad_shortcuts);
-    valued(kStates, "Controller save / load", "Direct: they save and load the slot. Browser: they open the browser.",
-           {"Direct", "Browser"}, {0, 1}, &c.selector, -1);
+    valued(kStates, "Save / load buttons", "What the controller's do: save and load the slot, or open the state browser.",
+           {"Use the slot", "Open browser"}, {0, 1}, &c.selector, -1);
 
     toggle(kCheats, "Cheats on", "All the cheats below at once, each keeping its own switch.", &c.cheats_on);
     for (int i = 0; i < rh_cheats_count(); i++) {
@@ -298,10 +304,10 @@ void build() {
                     player = v;
                     rh_menu_refresh();
                 });
-    feature(kControls, "Plays with", "What this player plays with (the n-th controller connected is player n's).",
-            {"Nothing", "Keyboard", "Controller", "Both"}, [] { return rh_cfg.player[player].device; },
+    feature(kControls, "Input device", "What this player plays with (the n-th controller connected is player n's).",
+            {"None", "Keyboard", "Controller", "Both"}, [] { return rh_cfg.player[player].device; },
             [](int v) { rh_cfg.player[player].device = v; });
-    feature(kControls, "Stick dead zone", "How far a stick moves before it counts.", numbered(10, 50, 5, "%d%%"),
+    feature(kControls, "Stick deadzone", "How far a stick moves before it counts.", numbered(10, 50, 5, "%d%%"),
             [] { return place_of(rh_cfg.player[player].deadzone, {10, 15, 20, 25, 30, 35, 40, 45, 50}); },
             [](int i) { rh_cfg.player[player].deadzone = 10 + 5 * i; });
     for (int b = 0; b < RH_NCTRL; b++) {
@@ -329,12 +335,12 @@ void build() {
     });
 
     for (int hk = 0; hk < RH_NHK; hk++) {
-        std::string t = padded(hotkey_titles[hk], 13) + key_name(rh_cfg.hotkey[hk].key) + " / " + hotkey_pad(hk);
+        std::string t = padded(hotkey_titles[hk], 14) + key_name(rh_cfg.hotkey[hk].key) + " / " + hotkey_pad(hk);
         const char *about = hk == RH_HK_MENU     ? "Opens this menu."
                             : hk == RH_HK_SAVE   ? "Saves the slot chosen on the first page."
                             : hk == RH_HK_LOAD   ? "Held, loads the slot chosen on the first page."
                             : hk == RH_HK_FF     ? "Held, the game runs four times as fast."
-                            : hk == RH_HK_STATES ? "The save state browser."
+                            : hk == RH_HK_STATES ? "The state browser."
                             : hk == RH_HK_REWIND ? "Rewind."
                                                  : "Fullscreen or a window.";
         std::string d = std::string(about) +
@@ -347,7 +353,7 @@ void build() {
                     return int(RH_MENU_OPEN);
                 });
     }
-    command(kHotkeys, "Classic controller buttons",
+    command(kHotkeys, "Original shortcuts",
             "LB save, hold RB load, Back+RB browser, Back+R3 rewind, Back fast forward (where the game leaves them free).",
             [] {
                 for (int hk : {RH_HK_SAVE, RH_HK_LOAD, RH_HK_STATES, RH_HK_REWIND, RH_HK_FF})
@@ -375,7 +381,7 @@ void configure() {
     cfg.groups = {{R(R::Resume)}, {R(R::Save), R(R::Load), R(R::Slot)}, {R(R::Pages)}, {R(R::Reset), R(R::Quit)}};
     for (const Feature &f : features) cfg.features.push_back(f.row);
     for (const Command &c : commands) cfg.commands.push_back(c.row);
-    cfg.pages = {recomp::MenuPage{kShader, kGraphics, "The shader's strengths and the picture's softness.", false},
+    cfg.pages = {recomp::MenuPage{kShader, kGraphics, "The shader's strengths and the picture's softness.", false, {}, "Shader"},
                  recomp::MenuPage{kButtons, kControls, "This player's key and controller input for each control.", false},
                  recomp::MenuPage{kRapid, kControls, "Buttons that press again and again while held."},
                  recomp::MenuPage{kHotkeys, kControls, "The runner's own keys and buttons.", false},
@@ -452,7 +458,7 @@ void rh_menu_controls(uint32_t mask, int n) {
 }
 void rh_menu_display(unsigned features, const char *name, const char *about) {
     display_features = features;
-    shape_name = name ? name : "Monitor";
+    shape_name = name ? name : "Original";
     shape_about = about ? about : "The cabinet monitor's shape (4:3 or 16:9), or the picture's pixels square.";
 }
 void rh_menu_control_name(int control, const char *name) {

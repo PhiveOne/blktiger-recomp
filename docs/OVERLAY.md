@@ -9,7 +9,7 @@ A small card in a corner of the game window that shows how smoothly the game is 
 |---|---|
 | **F10**, during play | Switches the card on or off |
 | **Esc menu > Graphics > Performance overlay** | The same switch |
-| **Esc menu > Graphics > Overlay corner** | Top left (the default), top right, bottom left or bottom right |
+| **Esc menu > Graphics > Overlay position** | Top left (the default), top right, bottom left or bottom right |
 | **Ctrl + an arrow key**, during play | Moves the card to that side. Off if a player has bound Ctrl to a game control |
 
 `settings.ini` keeps both settings under `[video]`:
@@ -35,6 +35,7 @@ The board runs at **59.64 Hz**. That is the target the figures and colours are m
 | **Speed** | How fast the game runs against the real board. Fast forward runs four frames for each one shown, so up to 400% | 100% |
 | **Sound** | Sound buffered and waiting to be played, in milliseconds | Steady, above 5 ms |
 | **Dry** | How often the sound has run out since the game started, each a possible click or gap. The row appears only once it has happened | No row |
+| **Native** | The share of the game's code that ran translated rather than interpreted, over the last half second. The row appears once it is known | Near 100% |
 | **Sync** | What times the frames; see below | |
 | **GPU** | The graphics driver in use: `vulkan`, `direct3d12` or another | |
 

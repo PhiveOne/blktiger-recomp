@@ -365,7 +365,7 @@ const uint32_t *rh_states_draw(void) {
     if (view == RH_VIEW_SLOTS) {
         fill(BOX_X, BOX_Y, BOX_W, BOX_H, NAVY);
         fill(BOX_X, BOX_Y, BOX_W, BAR_H, ORANGE);
-        text(BOX_X + 14, BOX_Y + 16, 2, GOLD, "SAVE STATES");
+        text(BOX_X + 14, BOX_Y + 16, 2, GOLD, "STATE BROWSER");
         text(BOX_X + 14, BOX_Y + 38, 1, WHITE, "CHOOSE A SLOT | ENTER/A/CLICK LOADS | S/X SAVES | ESC/B BACK");
         fill(BACK_X, BACK_Y, BACK_W, BACK_H, hover == HIT_BACK ? HOT : CELL);
         edge(BACK_X, BACK_Y, BACK_W, BACK_H, hover == HIT_BACK ? GOLD : CELL_EDGE);

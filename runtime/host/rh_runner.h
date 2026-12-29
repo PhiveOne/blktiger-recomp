@@ -51,6 +51,9 @@ typedef struct {
     int (*state_save)(const char *path);
     int (*state_load)(const char *path);
     void (*reset)(void);           /* Reset game: the machine's power switch */
+    /* The guest's work so far: run by translated code, run by the interpreter, in one unit (the performance overlay's
+     * Native row). Called every frame, so no hashing here. NULL: no row */
+    void (*execution)(uint64_t *native, uint64_t *interpreted);
     void (*settings_changed)(void); /* a menu row changed (the port re-reads what it keeps in rh_cfg); may be NULL */
 
     const RhCheatBus *cheats; /* NULL: no cheats */
