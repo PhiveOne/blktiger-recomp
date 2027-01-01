@@ -5,6 +5,26 @@ its three processors are translated ahead of time into C, compiled with MinGW, a
 drag-and-drop recompiling, an Esc menu, `settings.ini`, DIP switches, cheats, save states and rewind, and builds with
 CMake, Ninja, MinGW-w64 GCC and SDL3.
 
+## Screenshots
+
+The title screen, as the port shows it.
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/Game-Black-Tiger.md"><img src="docs/images/blktiger.jpg" width="280" alt="Black Tiger"></a><br><sub>Black Tiger</sub></td>
+  </tr>
+</table>
+
+## Games
+
+| Game | Windows | |
+|---|---|---|
+| Black Tiger | ✅ | [page](docs/Game-Black-Tiger.md) |
+
+✅ played on Windows.
+
+## The board
+
 The board: a 6 MHz **Z80** main CPU with 16 ROM banks, a 3.58 MHz **Z80** sound CPU with two **YM2203**, an 8 MHz
 **i8751** protection MCU; a scrolling background in two shapes (8x4 or 4x8 screens), 128 sprites and a text layer;
 256x224, horizontal, 59.64 Hz. The model is adapted from MAME's Black Tiger driver (`licenses/mame-blktiger.md`).
@@ -78,7 +98,7 @@ save and load their own numbered slot.
 - **Display:** includes *Rotate*, which turns the picture, the menus and the messages together for a monitor on its side.
 - **Graphics:** the shader and its settings (see below).
 - **Audio**, **States**, **Cheats** and **Controls**.
-- **Game:** the DIP switches: coinage, flip screen, test mode, lives, difficulty, demo sounds, continue, cabinet and freeze, with MAME's names. Most are read at power-on, so use *Reset game* after changing them.
+- **Game options:** the DIP switches: coinage, flip screen, test mode, lives, difficulty, demo sounds, continue, cabinet and freeze, with MAME's names. Most are read at power-on, so use *Reset game* after changing them.
 
 ### Shaders
 
@@ -119,7 +139,7 @@ runtime/                    the board model (bt_machine.c), the i8751 (bt_mcu.c)
 runtime/host/               SDL3 runner, Esc menu, settings.ini, cheats, input map, states and rewind
 dragdrop/                   Recompile Black Tiger ROM.bat, blktiger_dragdrop.py, frontend.py, boot_test.py
 tools/update_runners.py     UPDATE_RUNNERS.bat: the port built again on the current runner
-docs/                       OVERLAY.md (the performance overlay)
+docs/                       a page for each game, OVERLAY.md (the performance overlay)
 licenses/, THIRD-PARTY-LICENSES.md
 PROGRESS.md                 current state and next steps
 FINDINGS.md                 lessons learned
