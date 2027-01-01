@@ -321,10 +321,20 @@ void build() {
                     return int(RH_MENU_OPEN);
                 });
     }
+    // one rate for every button (settings.ini [rapid_fire] has one each: the row shows the first button's)
+    feature(kRapid, "Rapid fire rate", "How many times a second a rapid fire button presses.", numbered(1, 30, 1, "%d"),
+            [] {
+                for (int b = RH_B1; b <= RH_B6; b++)
+                    if (shown_controls >> b & 1) return rh_cfg.rapid_rate[b] - 1;
+                return rh_cfg.rapid_rate[RH_B1] - 1;
+            },
+            [](int i) {
+                for (int b = RH_B1; b <= RH_B6; b++) rh_cfg.rapid_rate[b] = i + 1;
+            });
     for (int b = RH_B1; b <= RH_B6; b++) {
         if (!(shown_controls >> b & 1)) continue;
         std::string t = control_title(b);
-        feature(kRapid, t.c_str(), "While held, it presses again and again (the rate: settings.ini [rapid_fire]).",
+        feature(kRapid, t.c_str(), "While held, it presses again and again.",
                 {}, [b] { return int(rh_cfg.player[player].rapid[b]); },
                 [b](int v) { rh_cfg.player[player].rapid[b] = (unsigned char)(v != 0); });
     }
@@ -383,7 +393,7 @@ void configure() {
     for (const Command &c : commands) cfg.commands.push_back(c.row);
     cfg.pages = {recomp::MenuPage{kShader, kGraphics, "The shader's strengths and the picture's softness.", false, {}, "Shader"},
                  recomp::MenuPage{kButtons, kControls, "This player's key and controller input for each control.", false},
-                 recomp::MenuPage{kRapid, kControls, "Buttons that press again and again while held."},
+                 recomp::MenuPage{kRapid, kControls, "Buttons that press again and again while held.", false},
                  recomp::MenuPage{kHotkeys, kControls, "The runner's own keys and buttons.", false},
                  recomp::MenuPage{kControls, "", "Keys, controllers and rapid fire.", false},
                  recomp::MenuPage{kStates, "", "The browser, rewind and the state buttons.", false}};

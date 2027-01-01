@@ -153,7 +153,7 @@ uint32_t rh_input_mask(int player) {
             if (on && !rapid_was[player][c]) rapid_start[player][c] = rapid_clock;
             rapid_was[player][c] = (uint8_t)on;
             const int rate = rh_cfg.rapid_rate[c] < 1 ? 1 : rh_cfg.rapid_rate[c];
-            uint32_t period = 60u / (uint32_t)rate;
+            uint32_t period = (60u + (uint32_t)rate / 2) / (uint32_t)rate; /* frames, rounded */
             if (period < 2) period = 2;
             if (on) on = (rapid_clock - rapid_start[player][c]) % period < period / 2;
         }
