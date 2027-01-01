@@ -78,7 +78,7 @@ save and load their own numbered slot.
 - **Display:** includes *Rotate*, which turns the picture, the menus and the messages together for a monitor on its side.
 - **Graphics:** the shader and its settings (see below).
 - **Audio**, **States**, **Cheats** and **Controls**.
-- **DIP switches:** coinage, flip screen, test mode, lives, difficulty, demo sounds, continue, cabinet and freeze, with MAME's names. Most are read at power-on, so use *Reset game* after changing them.
+- **Game:** the DIP switches: coinage, flip screen, test mode, lives, difficulty, demo sounds, continue, cabinet and freeze, with MAME's names. Most are read at power-on, so use *Reset game* after changing them.
 
 ### Shaders
 
